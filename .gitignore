@@ -1,0 +1,26 @@
+# === AWS & IoT Secrets (NEVER COMMIT!) ===
+*.pem
+*.key
+*.crt
+*.p12
+.env
+.env.local
+device/certs/*
+!device/certs/.gitkeep
+secrets/
+
+# === Dependencies & Build ===
+node_modules/
+npm-debug.log*
+dist/
+build/
+
+# === Reference sample file (do not push to repo) ===
+Final_Prometheus_Grafana_AWS.docx
+reference/
+
+# === OS & IDE ===
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

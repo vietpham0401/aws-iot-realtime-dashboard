@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Realtime IoT Dashboard — MQTT over WebSocket</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .container {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    h1 { font-size: 26px; margin-bottom: 8px; color: var(--text); }
+    .subtitle { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 24px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .card .value { font-size: 15px; font-weight: 600; margin-top: 6px; color: var(--accent); }
+    .status-list {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      display: grid;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .status-item { display: flex; justify-content: space-between; align-items: center; }
+    .pill-done { color: var(--ok); font-weight: 600; }
+    .pill-next { color: var(--warn); font-weight: 600; }
+    footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="badge"><span class="dot"></span> Amazon S3 Static Website Hosting — Live</div>
+    <h1>Realtime In-Browser IoT Dashboard</h1>
+    <p class="subtitle">
+      Nền tảng giám sát cảm biến và điều khiển thiết bị thời gian thực qua
+      <strong>AWS IoT Core (MQTT over WebSocket + Custom Authorizer)</strong> — Không dùng Cognito.
+    </p>
+
+    <section class="grid">
+      <div class="card">
+        <div class="label">AWS Region</div>
+        <div class="value">us-east-1 (N. Virginia)</div>
+      </div>
+      <div class="card">
+        <div class="label">Project Tag</div>
+        <div class="value">RealtimeIoTDashboard</div>
+      </div>
+      <div class="card">
+        <div class="label">Target Device</div>
+        <div class="value">sensor-01 (IoT Thing)</div>
+      </div>
+    </section>
+
+    <section class="status-list">
+      <div class="status-item">
+        <span>Week 1: Amazon S3 Static Website + IoT Thing + Tags</span>
+        <span class="pill-done">READY</span>
+      </div>
+      <div class="status-item">
+        <span>Week 2: API Gateway + Auth Lambda + IoT Custom Authorizer + MQTT.js Charts</span>
+        <span class="pill-next">NEXT PHASE</span>
+      </div>
+      <div class="status-item">
+        <span>Week 3: Security Hardening + CloudWatch Monitoring + CloudFormation IaC</span>
+        <span class="pill-next">PLANNED</span>
+      </div>
+    </section>
+
+    <footer>
+      <span>Cloud Computing HK1 2026–2027 · Group: Integration &amp; IoT</span>
+      <span id="clock"></span>
+    </footer>
+  </main>
+
+  <script>
+    function updateClock() {
+      document.getElementById("clock").textContent =
+        "Loaded: " + new Date().toLocaleString("vi-VN");
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
