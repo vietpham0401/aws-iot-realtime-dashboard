@@ -1,6 +1,6 @@
 # Nhật ký Công việc (WORKLOG)
 
-- **Sinh viên thực hiện**: `[TODO: Họ và tên]` — **MSSV**: `24110147`
+- **Sinh viên thực hiện**: `Phạm Thế Việt` — **MSSV**: `24110147`
 - **Đề tài**: Realtime In-Browser Dashboard via MQTT over WebSocket (Group: Integration & IoT)
 - **GVHD**: Huỳnh Xuân Phụng
 - **Yêu cầu tối thiểu**: ≥ 8 giờ/tuần, commit Git khớp ngày thực hiện.

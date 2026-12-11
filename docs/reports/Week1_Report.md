@@ -2,9 +2,9 @@
 
 - **Môn học**: Điện toán Đám mây (Cloud Computing — Đợt 2, HK1 2026–2027)
 - **GVHD**: Huỳnh Xuân Phụng
-- **Sinh viên thực hiện**: `[TODO: Họ và tên]` — **MSSV**: `24110147`
+- **Sinh viên thực hiện**: `Phạm Thế Việt` — **MSSV**: `24110147`
 - **AWS Region**: `us-east-1` | **AWS Account ID**: `851725395539`
-- **GitHub Repository**: `[TODO: Link repo GitHub]`
+- **GitHub Repository**: [https://github.com/PhamtViet2710/realtime-iot-dashboard-aws.git](https://github.com/PhamtViet2710/realtime-iot-dashboard-aws.git)
 
 ---
 
