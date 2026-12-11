@@ -4,7 +4,7 @@
 - **GVHD**: Huỳnh Xuân Phụng
 - **Sinh viên thực hiện**: `Phạm Thế Việt` — **MSSV**: `24110147`
 - **AWS Region**: `us-east-1` | **AWS Account ID**: `851725395539`
-- **GitHub Repository**: [https://github.com/PhamtViet2710/realtime-iot-dashboard-aws.git](https://github.com/PhamtViet2710/realtime-iot-dashboard-aws.git)
+- **GitHub Repository**: [https://github.com/vietpham0401/aws-iot-realtime-dashboard](https://github.com/vietpham0401/aws-iot-realtime-dashboard)
 
 ---
 
@@ -67,7 +67,9 @@ Xây dựng hệ thống giám sát cảm biến và điều khiển thiết b�
 | :--- | :--- | :--- |
 | PowerShell chặn chạy `npm -v` (`UnauthorizedAccess`) | Execution Policy mặc định của Windows chặn script `.ps1` | Chạy `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | `aws --version` không nhận sau khi cài bằng `winget` | Cửa sổ PowerShell cũ chưa nạp lại biến môi trường `PATH` | Đóng và mở lại PowerShell mới |
-| `[TODO: Thêm lỗi khác nếu gặp, vd Notepad thêm .txt / Tag Editor UnknownError]` | `[TODO]` | `[TODO]` |
+| `aws sts get-caller-identity` báo `NoCredentials` | File `~/.aws/credentials` chưa lưu đúng tên hoặc định dạng | Kiểm tra thư mục `.aws` và lưu đúng file `credentials` (không đuôi `.txt`) |
+| Tạo nhầm tên S3 Bucket (`22110147` thay vì `24110147`) | Gõ nhầm biến `$MSSV`; S3 không hỗ trợ đổi tên trực tiếp | Xóa bucket cũ bằng `aws s3 rb --force` và tạo lại bucket `iot-dashboard-24110147-us-east-1` |
+| `git push` báo lỗi HTTP `400` | `origin` ban đầu trỏ nhầm vào URL mẫu chứa ký tự `<...>` | Cập nhật đúng URL thật bằng `git remote set-url origin` rồi push lại |
 
 ---
 
