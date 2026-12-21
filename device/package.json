@@ -1,0 +1,13 @@
+{
+  "name": "iot-simulated-device",
+  "version": "1.0.0",
+  "description": "Simulated IoT sensor & actuator connecting to AWS IoT Core over mTLS X.509",
+  "type": "module",
+  "main": "simulator.js",
+  "scripts": {
+    "start": "node simulator.js"
+  },
+  "dependencies": {
+    "mqtt": "^5.10.1"
+  }
+}

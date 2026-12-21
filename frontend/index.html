@@ -3,149 +3,152 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Realtime IoT Dashboard — MQTT over WebSocket</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-    .container {
-      width: 100%;
-      max-width: 760px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 32px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(34, 197, 94, 0.15);
-      color: var(--ok);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 16px;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--ok);
-    }
-    h1 { font-size: 26px; margin-bottom: 8px; color: var(--text); }
-    .subtitle { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 24px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-    .card {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .card .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .card .value { font-size: 15px; font-weight: 600; margin-top: 6px; color: var(--accent); }
-    .status-list {
-      border-top: 1px solid var(--border);
-      padding-top: 18px;
-      display: grid;
-      gap: 10px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .status-item { display: flex; justify-content: space-between; align-items: center; }
-    .pill-done { color: var(--ok); font-weight: 600; }
-    .pill-next { color: var(--warn); font-weight: 600; }
-    footer {
-      margin-top: 24px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-  </style>
+  <title>Realtime IoT Dashboard — AWS IoT Core (MQTT over WebSocket)</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <main class="container">
-    <div class="badge"><span class="dot"></span> Amazon S3 Static Website Hosting — Live</div>
-    <h1>Realtime In-Browser IoT Dashboard</h1>
-    <p class="subtitle">
-      Nền tảng giám sát cảm biến và điều khiển thiết bị thời gian thực qua
-      <strong>AWS IoT Core (MQTT over WebSocket + Custom Authorizer)</strong> — Không dùng Cognito.
-    </p>
+  <div class="wrapper">
+    <!-- Header -->
+    <header class="topbar">
+      <div>
+        <h1>Realtime In-Browser IoT Dashboard</h1>
+        <p>AWS IoT Core (MQTT over WebSocket + Custom Authorizer · Không dùng Cognito) — Region us-east-1</p>
+      </div>
+      <div id="statusPill" class="status-pill">
+        <span class="dot"></span>
+        <span id="statusText">Chưa kết nối</span>
+      </div>
+    </header>
 
-    <section class="grid">
-      <div class="card">
-        <div class="label">AWS Region</div>
-        <div class="value">us-east-1 (N. Virginia)</div>
+    <!-- Authentication Panel -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>1. Xác thực qua API Gateway (JWT HS256) &amp; Kết nối WSS</span>
+        <span id="clockDisplay"></span>
       </div>
-      <div class="card">
-        <div class="label">Project Tag</div>
-        <div class="value">RealtimeIoTDashboard</div>
-      </div>
-      <div class="card">
-        <div class="label">Target Device</div>
-        <div class="value">sensor-01 (IoT Thing)</div>
+      <form id="connectForm" class="auth-grid">
+        <div class="field">
+          <label for="usernameInput">Username</label>
+          <input id="usernameInput" type="text" value="viet24110147" required />
+        </div>
+        <div class="field">
+          <label for="passcodeInput">Passcode (Demo: cloud2026)</label>
+          <input id="passcodeInput" type="password" placeholder="Nhập passcode..." required />
+        </div>
+        <div class="field">
+          <label for="deviceIdInput">Device ID</label>
+          <input id="deviceIdInput" type="text" value="sensor-01" required />
+        </div>
+        <div class="btn-row">
+          <button id="connectBtn" type="submit" class="btn-primary">Kết nối MQTT/WSS</button>
+          <button id="disconnectBtn" type="button" class="btn-danger" disabled>Ngắt</button>
+        </div>
+      </form>
+      <div class="session-meta">
+        <span>Client ID: <strong id="metaClientId">—</strong></span>
+        <span>Authorizer: <strong id="metaAuthorizer">—</strong></span>
+        <span>Hạn Token: <strong id="metaExpiry">—</strong></span>
+        <span>Gói nhận được: <strong id="metaCount">0</strong></span>
       </div>
     </section>
 
-    <section class="status-list">
-      <div class="status-item">
-        <span>Week 1: Amazon S3 Static Website + IoT Thing + Tags</span>
-        <span class="pill-done">READY</span>
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Nhiệt độ hiện tại</div>
+        <div id="kpiTemp" class="kpi-value temp-color">-- °C</div>
+        <div id="kpiTempSub" class="kpi-sub">Đang chờ dữ liệu cảm biến...</div>
       </div>
-      <div class="status-item">
-        <span>Week 2: API Gateway + Auth Lambda + IoT Custom Authorizer + MQTT.js Charts</span>
-        <span class="pill-next">NEXT PHASE</span>
+      <div class="kpi-card">
+        <div class="kpi-label">Độ ẩm không khí</div>
+        <div id="kpiHumid" class="kpi-value humid-color">-- %</div>
+        <div class="kpi-sub">Topic: iot/devices/sensor-01/telemetry</div>
       </div>
-      <div class="status-item">
-        <span>Week 3: Security Hardening + CloudWatch Monitoring + CloudFormation IaC</span>
-        <span class="pill-next">PLANNED</span>
+      <div class="kpi-card">
+        <div class="kpi-label">Cơ cấu chấp hành</div>
+        <div id="kpiActuator" class="kpi-value state-color" style="font-size:22px;">LED: -- | FAN: --</div>
+        <div id="kpiIntervalSub" class="kpi-sub">Chu kỳ gửi: -- s</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Độ trễ điều khiển (RTT)</div>
+        <div id="kpiRtt" class="kpi-value rtt-color">-- ms</div>
+        <div id="kpiLastUpdate" class="kpi-sub">Chưa gửi lệnh điều khiển</div>
       </div>
     </section>
 
-    <footer>
-      <span>Cloud Computing HK1 2026–2027 · Group: Integration &amp; IoT</span>
-      <span id="clock"></span>
+    <!-- Chart + Reverse Control -->
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-title">
+          <span>2. Biểu đồ Cảm biến Thời gian thực (30 mẫu gần nhất)</span>
+          <button id="clearChartBtn" type="button" class="btn-secondary" style="padding:4px 10px;font-size:12px;">Xóa biểu đồ</button>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="sensorChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>3. Điều khiển ngược (Reverse Control)</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Quạt làm mát (Cooling Fan)</span>
+            <span id="fanBadge" class="state-tag">OFF</span>
+          </div>
+          <div class="control-buttons">
+            <button id="btnFanOn" type="button" class="btn-secondary" disabled>Bật Quạt (ON)</button>
+            <button id="btnFanOff" type="button" class="btn-secondary" disabled>Tắt Quạt (OFF)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Đèn LED thiết bị</span>
+            <span id="ledBadge" class="state-tag">OFF</span>
+          </div>
+          <div class="control-buttons">
+            <button id="btnLedOn" type="button" class="btn-secondary" disabled>Bật LED (ON)</button>
+            <button id="btnLedOff" type="button" class="btn-secondary" disabled>Tắt LED (OFF)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Tần suất gửi Telemetry</span>
+            <span id="intervalBadge" class="state-tag">2s</span>
+          </div>
+          <div class="control-buttons three">
+            <button id="btnInt1" type="button" class="btn-secondary" disabled>1 giây</button>
+            <button id="btnInt2" type="button" class="btn-secondary" disabled>2 giây</button>
+            <button id="btnInt5" type="button" class="btn-secondary" disabled>5 giây</button>
+          </div>
+        </div>
+
+        <div id="ackBox" class="ack-box">
+          Trạng thái ACK: Chưa có lệnh nào được gửi.
+        </div>
+      </div>
+    </section>
+
+    <!-- MQTT Live Log -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>4. Nhật ký gói tin MQTT (Live Event Log)</span>
+        <button id="clearLogBtn" type="button" class="btn-secondary" style="padding:4px 10px;font-size:12px;">Xóa log</button>
+      </div>
+      <div id="logBox" class="log-box"></div>
+    </section>
+
+    <footer class="footer">
+      Cloud Computing HK1 2026–2027 · Phạm Thế Việt (24110147) · Hosted on Amazon S3 (`iot-dashboard-24110147-us-east-1`)
     </footer>
-  </main>
+  </div>
 
-  <script>
-    function updateClock() {
-      document.getElementById("clock").textContent =
-        "Loaded: " + new Date().toLocaleString("vi-VN");
-    }
-    updateClock();
-    setInterval(updateClock, 1000);
-  </script>
+  <script src="./app.js"></script>
 </body>
 </html>

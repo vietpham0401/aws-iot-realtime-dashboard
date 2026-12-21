@@ -40,7 +40,7 @@ Xây dựng hệ thống giám sát cảm biến và điều khiển thiết b�
 
 ## 3. Thiết kế Kiến trúc, MQTT Topic & Dự toán Chi phí
 
-- **Sơ đồ khối (Block Diagram)** và **Sơ đồ luồng hoạt động (Sequence Diagram)**: xem `docs/architecture/architecture.md` *(chèn hình ảnh xuất PNG vào đây khi nộp bản Word/PDF)*.
+- **Sơ đồ khối (Block Diagram)** và **Sơ đồ luồng hoạt động (Sequence Diagram)**: xem [docs/architecture/architecture.md](../architecture/architecture.md) (GitHub tự động render sơ đồ Mermaid trực tiếp).
 - **Thiết kế Topic**:
   - `iot/devices/sensor-01/telemetry` (Device Publish -> Browser Subscribe)
   - `iot/devices/sensor-01/command` (Browser Publish -> Device Subscribe)
@@ -53,11 +53,11 @@ Xây dựng hệ thống giám sát cảm biến và điều khiển thiết b�
 
 | Tài nguyên | Tên / Định danh | Trạng thái | Minh chứng |
 | :--- | :--- | :---: | :--- |
-| IAM Role có sẵn | `LabRole` (`arn:aws:iam::851725395539:role/LabRole`) | Đã kiểm tra | `docs/evidence/week1/w1_01_labrole_and_account.png` |
-| IoT Core ATS Endpoint | `[TODO: xxxxx-ats.iot.us-east-1.amazonaws.com]` | Đã lấy | `docs/evidence/week1/w1_02_iot_endpoint.png` |
-| Amazon S3 Static Website | `iot-dashboard-24110147-us-east-1` / `http://iot-dashboard-24110147-us-east-1.s3-website-us-east-1.amazonaws.com` | Đang hoạt động | `w1_03_s3_bucket_hosting_tags.png`, `w1_04_s3_website_live.png` |
-| IoT Thing + Cert + Policy | `sensor-01` (`arn:aws:iot:us-east-1:851725395539:thing/sensor-01`) / `sensor-01-policy` / Thing Group `RealtimeIoTDashboard-Devices` | Đã tạo & gắn | `w1_05_iot_thing_cert_policy.png`, `w1_05b_iot_cert_policy.png` |
-| AWS Resource Group | `RealtimeIoTDashboard-RG` (lọc tag `Project=RealtimeIoTDashboard` — 2 tài nguyên) | Đã kiểm tra | `docs/evidence/week1/w1_06_resource_group_tags.png` |
+| IAM Role có sẵn | `LabRole` (`arn:aws:iam::851725395539:role/LabRole`) | Đã kiểm tra | [w1_01_02_labrole_iot_endpoint.png](../evidence/week1/w1_01_02_labrole_iot_endpoint.png) |
+| IoT Core ATS Endpoint | `aixav1al0eo5c-ats.iot.us-east-1.amazonaws.com` | Đã lấy | [w1_01_02_labrole_iot_endpoint.png](../evidence/week1/w1_01_02_labrole_iot_endpoint.png) |
+| Amazon S3 Static Website | `iot-dashboard-24110147-us-east-1` / `http://iot-dashboard-24110147-us-east-1.s3-website-us-east-1.amazonaws.com` | Đang hoạt động | [w1_03](../evidence/week1/w1_03_s3_bucket_hosting_tags.png), [w1_04](../evidence/week1/w1_04_s3_website_live.png) |
+| IoT Thing + Cert + Policy | `sensor-01` (`arn:aws:iot:us-east-1:851725395539:thing/sensor-01`) / `sensor-01-policy` / Thing Group `RealtimeIoTDashboard-Devices` | Đã tạo & gắn | [w1_05](../evidence/week1/w1_05_iot_thing_cert_policy.png), [w1_05b](../evidence/week1/w1_05b_iot_cert_policy.png) |
+| AWS Resource Group | `RealtimeIoTDashboard-RG` (lọc tag `Project=RealtimeIoTDashboard` — 2 tài nguyên) | Đã kiểm tra | [w1_06_resource_group_tags.png](../evidence/week1/w1_06_resource_group_tags.png) |
 
 ---
 
@@ -70,7 +70,7 @@ Xây dựng hệ thống giám sát cảm biến và điều khiển thiết b�
 | `aws sts get-caller-identity` báo `NoCredentials` | File `~/.aws/credentials` chưa lưu đúng tên hoặc định dạng | Kiểm tra thư mục `.aws` và lưu đúng file `credentials` (không đuôi `.txt`) |
 | Tạo nhầm tên S3 Bucket (`22110147` thay vì `24110147`) | Gõ nhầm biến `$MSSV`; S3 không hỗ trợ đổi tên trực tiếp | Xóa bucket cũ bằng `aws s3 rb --force` và tạo lại bucket `iot-dashboard-24110147-us-east-1` |
 | `git push` báo lỗi HTTP `400` | `origin` ban đầu trỏ nhầm vào URL mẫu chứa ký tự `<...>` | Cập nhật đúng URL thật bằng `git remote set-url origin` rồi push lại |
-
+ 
 ---
 
 ## 6. Worklog Tuần 1 & Tuyên bố sử dụng AI
