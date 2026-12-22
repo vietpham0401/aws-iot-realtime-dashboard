@@ -1,0 +1,309 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Realtime In-Browser IoT Dashboard via MQTT over WebSocket (AWS IoT Core Custom Authorizer,
+  Lambda Node.js 20, API Gateway HTTP API, S3 Static Website, CloudWatch Logs 7-day retention).
+  Compliant with AWS Academy Learner Lab: uses pre-existing LabRoleArn parameter (no IAM Roles created).
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: RealtimeIoTDashboard
+  OwnerId:
+    Type: String
+    Default: "24110147"
+  StackSuffix:
+    Type: String
+    Default: iac
+    Description: Suffix to isolate IaC test resources from manual Week 2 resources
+  LabRoleArn:
+    Type: String
+    Default: arn:aws:iam::851725395539:role/LabRole
+  IotEndpoint:
+    Type: String
+    Default: aixav1al0eo5c-ats.iot.us-east-1.amazonaws.com
+  DemoPasscode:
+    Type: String
+    NoEcho: true
+    Default: cloud2026
+  JwtSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 16
+  AllowedDevices:
+    Type: String
+    Default: sensor-01
+
+Resources:
+  # 1. Amazon S3 Static Website Hosting Bucket
+  DashboardBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "iot-dashboard-${OwnerId}-${StackSuffix}-${AWS::Region}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        IgnorePublicAcls: false
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  DashboardBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DashboardBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PublicReadGetObject
+            Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: !Sub "${DashboardBucket.Arn}/*"
+
+  # 2. CloudWatch Log Groups (7-day retention for cost optimization)
+  TokenIssuerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/iot-token-issuer-${StackSuffix}"
+      RetentionInDays: 7
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  CustomAuthorizerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/iot-custom-authorizer-${StackSuffix}"
+      RetentionInDays: 7
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  # 3. Lambda #1 — Token Issuer (JWT HS256, zero external dependencies)
+  TokenIssuerFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: TokenIssuerLogGroup
+    Properties:
+      FunctionName: !Sub "iot-token-issuer-${StackSuffix}"
+      Runtime: nodejs20.x
+      Handler: index.handler
+      Role: !Ref LabRoleArn
+      Timeout: 10
+      MemorySize: 128
+      Environment:
+        Variables:
+          JWT_SECRET: !Ref JwtSecret
+          DEMO_PASSCODE: !Ref DemoPasscode
+          IOT_ENDPOINT: !Ref IotEndpoint
+          AUTHORIZER_NAME: !Sub "iot-dashboard-authorizer-${StackSuffix}"
+          ALLOWED_DEVICES: !Ref AllowedDevices
+          ALLOWED_ORIGIN: !GetAtt DashboardBucket.WebsiteURL
+          TOKEN_TTL_SECONDS: "1800"
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+      Code:
+        ZipFile: |
+          const crypto = require("crypto");
+          const b64u = (v) => Buffer.from(v).toString("base64").replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+          const signJwt = (p, s) => {
+            const inp = `${b64u(JSON.stringify({alg:"HS256",typ:"JWT"}))}.${b64u(JSON.stringify(p))}`;
+            const sig = crypto.createHmac("sha256", s).update(inp).digest("base64").replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+            return `${inp}.${sig}`;
+          };
+          exports.handler = async (event) => {
+            const origin = (process.env.ALLOWED_ORIGIN || "*").replace(/\/$/, "");
+            const cors = {
+              "Access-Control-Allow-Origin": origin,
+              "Access-Control-Allow-Methods": "POST, OPTIONS",
+              "Access-Control-Allow-Headers": "content-type"
+            };
+            const method = event?.requestContext?.http?.method || "POST";
+            if (method === "OPTIONS") return { statusCode: 204, headers: cors, body: "" };
+            let body = {};
+            try { body = JSON.parse(event.isBase64Encoded ? Buffer.from(event.body||"","base64").toString("utf8") : (event.body||"{}")); }
+            catch { return { statusCode: 400, headers: { "Content-Type": "application/json", ...cors }, body: JSON.stringify({ error: "Invalid JSON" }) }; }
+            const expBuf = Buffer.from(process.env.DEMO_PASSCODE || "cloud2026");
+            const gotBuf = Buffer.from(String(body.passcode || ""));
+            if (expBuf.length !== gotBuf.length || !crypto.timingSafeEqual(expBuf, gotBuf)) {
+              return { statusCode: 401, headers: { "Content-Type": "application/json", ...cors }, body: JSON.stringify({ error: "Unauthorized: Invalid passcode" }) };
+            }
+            const allowed = (process.env.ALLOWED_DEVICES || "sensor-01").split(",").map(s => s.trim());
+            const deviceId = String(body.deviceId || "sensor-01").trim();
+            if (!allowed.includes(deviceId)) {
+              return { statusCode: 403, headers: { "Content-Type": "application/json", ...cors }, body: JSON.stringify({ error: "Forbidden device" }) };
+            }
+            const user = String(body.username || "viewer").replace(/[^a-zA-Z0-9]/g, "").slice(0, 24) || "viewer";
+            const clientId = `web-${user}-${crypto.randomBytes(3).toString("hex")}`;
+            const ttl = Number(process.env.TOKEN_TTL_SECONDS || 1800);
+            const now = Math.floor(Date.now() / 1000);
+            const token = signJwt({ sub: user, clientId, allowedDevices: [deviceId], iat: now, exp: now + ttl }, process.env.JWT_SECRET);
+            console.log(JSON.stringify({ event: "TOKEN_ISSUED", user, clientId, deviceId }));
+            return {
+              statusCode: 200,
+              headers: { "Content-Type": "application/json", ...cors },
+              body: JSON.stringify({ token, iotEndpoint: process.env.IOT_ENDPOINT, authorizerName: process.env.AUTHORIZER_NAME, clientId, username: user, deviceId, expiresIn: ttl })
+            };
+          };
+
+  # 4. Lambda #2 — AWS IoT Core Custom Authorizer (Least Privilege Policy)
+  CustomAuthorizerFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: CustomAuthorizerLogGroup
+    Properties:
+      FunctionName: !Sub "iot-custom-authorizer-${StackSuffix}"
+      Runtime: nodejs20.x
+      Handler: index.handler
+      Role: !Ref LabRoleArn
+      Timeout: 10
+      MemorySize: 128
+      Environment:
+        Variables:
+          JWT_SECRET: !Ref JwtSecret
+          AWS_ACCOUNT_ID: !Ref AWS::AccountId
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+      Code:
+        ZipFile: |
+          const crypto = require("crypto");
+          const b64uDec = (s) => Buffer.from(s.replace(/-/g,"+").replace(/_/g,"/") + "=".repeat((4-(s.length%4))%4), "base64").toString("utf8");
+          const deny = (reason) => {
+            console.warn(JSON.stringify({ event: "AUTHZ_DENY", reason }));
+            return { isAuthenticated: false, principalId: "unauthorized", disconnectAfterInSeconds: 3600, refreshAfterInSeconds: 300, policyDocuments: [] };
+          };
+          exports.handler = async (event) => {
+            try {
+              const secret = process.env.JWT_SECRET;
+              const region = process.env.AWS_REGION || "us-east-1";
+              const acct = process.env.AWS_ACCOUNT_ID;
+              const mqtt = event?.protocolData?.mqtt || {};
+              const rawPwd = mqtt.password || event?.token || "";
+              if (!rawPwd) return deny("Missing token");
+              const token = rawPwd.includes(".") ? rawPwd : Buffer.from(rawPwd, "base64").toString("utf8");
+              const parts = token.split(".");
+              if (parts.length !== 3) return deny("Malformed JWT");
+              const expSig = crypto.createHmac("sha256", secret).update(`${parts[0]}.${parts[1]}`).digest("base64").replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+              if (parts[2].length !== expSig.length || !crypto.timingSafeEqual(Buffer.from(parts[2]), Buffer.from(expSig))) return deny("Invalid JWT signature");
+              const claims = JSON.parse(b64uDec(parts[1]));
+              if (!claims.exp || Math.floor(Date.now()/1000) >= claims.exp) return deny("Expired JWT");
+              const cid = mqtt.clientId || claims.clientId;
+              if (claims.clientId && cid && cid !== claims.clientId) return deny("ClientId mismatch");
+              const devs = (claims.allowedDevices && claims.allowedDevices.length) ? claims.allowedDevices : ["sensor-01"];
+              const pid = `${claims.sub||"viewer"}${cid||""}`.replace(/[^a-zA-Z0-9]/g,"").slice(0,64) || "iotviewer";
+              const policy = {
+                Version: "2012-10-17",
+                Statement: [
+                  { Effect: "Allow", Action: "iot:Connect", Resource: `arn:aws:iot:${region}:${acct}:client/${cid}` },
+                  { Effect: "Allow", Action: "iot:Subscribe", Resource: devs.flatMap(d => [`arn:aws:iot:${region}:${acct}:topicfilter/iot/devices/${d}/telemetry`, `arn:aws:iot:${region}:${acct}:topicfilter/iot/devices/${d}/status`]) },
+                  { Effect: "Allow", Action: "iot:Receive", Resource: devs.flatMap(d => [`arn:aws:iot:${region}:${acct}:topic/iot/devices/${d}/telemetry`, `arn:aws:iot:${region}:${acct}:topic/iot/devices/${d}/status`]) },
+                  { Effect: "Allow", Action: "iot:Publish", Resource: devs.map(d => `arn:aws:iot:${region}:${acct}:topic/iot/devices/${d}/command`) }
+                ]
+              };
+              console.log(JSON.stringify({ event: "AUTHZ_ALLOW", principalId: pid, clientId: cid, allowedDevices: devs }));
+              return { isAuthenticated: true, principalId: pid, disconnectAfterInSeconds: 3600, refreshAfterInSeconds: 300, policyDocuments: [policy] };
+            } catch (e) { return deny(e.message); }
+          };
+
+  # 5. Amazon API Gateway HTTP API + Integration + Routes + Stage + Permission
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub "iot-dashboard-api-${StackSuffix}"
+      ProtocolType: HTTP
+      Tags:
+        Project: !Ref ProjectName
+        Owner: !Ref OwnerId
+
+  TokenIssuerIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt TokenIssuerFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  TokenPostRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "POST /auth/token"
+      Target: !Sub "integrations/${TokenIssuerIntegration}"
+
+  TokenOptionsRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "OPTIONS /auth/token"
+      Target: !Sub "integrations/${TokenIssuerIntegration}"
+
+  DefaultStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: "$default"
+      AutoDeploy: true
+      Tags:
+        Project: !Ref ProjectName
+        Owner: !Ref OwnerId
+
+  ApiGatewayInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref TokenIssuerFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*/*/auth/token"
+
+  # 6. AWS IoT Core Custom Authorizer + Resource-based Invoke Permission
+  IotCustomAuthorizer:
+    Type: AWS::IoT::Authorizer
+    Properties:
+      AuthorizerName: !Sub "iot-dashboard-authorizer-${StackSuffix}"
+      AuthorizerFunctionArn: !GetAtt CustomAuthorizerFunction.Arn
+      SigningDisabled: true
+      Status: ACTIVE
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  IotAuthorizerInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref CustomAuthorizerFunction
+      Action: lambda:InvokeFunction
+      Principal: iot.amazonaws.com
+      SourceArn: !GetAtt IotCustomAuthorizer.Arn
+
+Outputs:
+  BucketName:
+    Description: S3 Bucket hosting the IoT Dashboard
+    Value: !Ref DashboardBucket
+  WebsiteURL:
+    Description: Static Website URL for the IoT Dashboard
+    Value: !GetAtt DashboardBucket.WebsiteURL
+  TokenApiEndpoint:
+    Description: API Gateway HTTP API endpoint for issuing short-lived JWTs
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/auth/token"
+  AuthorizerName:
+    Description: AWS IoT Core Custom Authorizer Name
+    Value: !Ref IotCustomAuthorizer
+  AuthorizerArn:
+    Description: AWS IoT Core Custom Authorizer ARN
+    Value: !GetAtt IotCustomAuthorizer.Arn
