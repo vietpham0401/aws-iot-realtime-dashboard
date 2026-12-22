@@ -32,7 +32,15 @@
 | | **Tổng giờ Tuần 2** | **9.5** | **Đạt (≥ 8h)** |
 
 ## Tuần 3 — Tích hợp End-to-End, Bảo mật, CloudWatch & CloudFormation IaC
-*(Cập nhật trong Tuần 3)*
+
+| Ngày | Nội dung công việc | Số giờ | Kết quả / Minh chứng |
+| :---: | :--- | :---: | :--- |
+| `21/12/2026` | Đọc nhận xét Tuần 2 của GVHD, lập kế hoạch Tuần 3 chia 4 hạng mục tách commit riêng kèm hash; ôn tập CloudWatch Logs Insights, Metric Filter, Alarm và cú pháp CloudFormation không tạo IAM Role | 1.5 | Kế hoạch 4 hạng mục Tuần 3 |
+| `22/12/2026` | Hạng mục 1: Xây dựng & chạy kiểm thử bảo mật âm tính (`SEC-01A` → `SEC-04`: `401`, `403`, sai chữ ký JWT, giả mạo `clientId`, vi phạm Least Privilege bị force disconnect) và đo lặp lại RTT 5 lần (`Min 911 / Avg 1061.6 / Max 1456 ms`) | 2.0 | `scripts/security-test.mjs`, `scripts/latency-bench.mjs`, `w3_01`, commit `24fefbb` |
+| `22/12/2026` | Hạng mục 2: Cấu hình CloudWatch Log Retention 7 ngày + tags, tạo 2 Metric Filter (`AuthzDenyCount`, `AuthzAllowCount`), 2 CloudWatch Alarms (kích hoạt thật `In alarm`), dựng Dashboard `RealtimeIoTDashboard-Monitor` (4 widget) và truy vết 7 bản ghi `AUTHZ_` bằng Logs Insights | 2.0 | `infra/cloudwatch-dashboard.json`, `w3_02`–`w3_04`, commit `1efaa22` |
+| `22/12/2026` | Hạng mục 3: Xây dựng CloudFormation `infra/template.yaml` (13 tài nguyên, dùng `LabRoleArn`) + `deploy-iac.ps1` / `cleanup-iac.ps1`; chạy thực tế Create (`CREATE_COMPLETE`) → Test API & Authorizer (`200 OK`, `isAuthenticated: true`) → Delete (`DELETE_COMPLETE`) | 2.5 | `infra/template.yaml`, `scripts/*-iac.ps1`, `w3_05`–`w3_07`, commit `88de11c` |
+| `22/12/2026` | Hạng mục 4: Tổng hợp `docs/reports/Week3_Report.md` kèm Bảng Commit Hash đầy đủ, chuẩn hóa tên ảnh `w3_01`, cập nhật `WORKLOG.md`, đẩy commit cuối và nộp cổng HCMUTE | 1.0 | `docs/reports/Week3_Report.md`, `WORKLOG.md` |
+| | **Tổng giờ Tuần 3** | **9.0** | **Đạt (≥ 8h)** |
 
 ## Tuần 4 — Kiểm thử tổng thể, Tối ưu chi phí, Dọn tài nguyên, Báo cáo & Video Demo
 *(Cập nhật trong Tuần 4)*
