@@ -1,0 +1,82 @@
+{
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "AWS Lambda — Invocations (Token Issuer & Custom Authorizer)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 300,
+        "metrics": [
+          [ "AWS/Lambda", "Invocations", "FunctionName", "iot-token-issuer", { "stat": "Sum", "label": "iot-token-issuer" } ],
+          [ "AWS/Lambda", "Invocations", "FunctionName", "iot-custom-authorizer", { "stat": "Sum", "label": "iot-custom-authorizer" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "AWS Lambda — Average Duration (ms) & Errors",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 300,
+        "metrics": [
+          [ "AWS/Lambda", "Duration", "FunctionName", "iot-token-issuer", { "stat": "Average", "label": "token-issuer Avg ms" } ],
+          [ "AWS/Lambda", "Duration", "FunctionName", "iot-custom-authorizer", { "stat": "Average", "label": "custom-authorizer Avg ms" } ],
+          [ "AWS/Lambda", "Errors", "FunctionName", "iot-token-issuer", { "stat": "Sum", "yAxis": "right", "label": "token-issuer Errors" } ],
+          [ "AWS/Lambda", "Errors", "FunctionName", "iot-custom-authorizer", { "stat": "Sum", "yAxis": "right", "label": "custom-authorizer Errors" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "AWS IoT Core — Connections & Messages (MQTT)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 300,
+        "metrics": [
+          [ "AWS/IoT", "Connect.Success", "Protocol", "MQTT", { "stat": "Sum" } ],
+          [ "AWS/IoT", "Connect.AuthError", "Protocol", "MQTT", { "stat": "Sum" } ],
+          [ "AWS/IoT", "PublishIn.Success", "Protocol", "MQTT", { "stat": "Sum" } ],
+          [ "AWS/IoT", "PublishOut.Success", "Protocol", "MQTT", { "stat": "Sum" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "API Gateway (lrkjli3nl3) & Custom Authorizer Allow/Deny",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 300,
+        "metrics": [
+          [ "AWS/ApiGateway", "Count", "ApiId", "lrkjli3nl3", { "stat": "Sum", "label": "API Requests" } ],
+          [ "AWS/ApiGateway", "4xx", "ApiId", "lrkjli3nl3", { "stat": "Sum", "label": "API 4xx (Auth Blocked)" } ],
+          [ "RealtimeIoTDashboard", "AuthzAllowCount", { "stat": "Sum", "label": "IoT AUTHZ_ALLOW" } ],
+          [ "RealtimeIoTDashboard", "AuthzDenyCount", { "stat": "Sum", "label": "IoT AUTHZ_DENY" } ]
+        ]
+      }
+    }
+  ]
+}
