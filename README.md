@@ -37,3 +37,17 @@ CLOUDCPTF/
 Mọi tài nguyên AWS trong dự án đều được gắn tag đồng bộ ở region **`us-east-1`**:
 - `Project`: `RealtimeIoTDashboard`
 - `Owner`: `24110147`
+
+## 5. Tài liệu, Báo cáo & Video Demo
+- **Video Demo (≤ 10 phút)**: [Xem trên Google Drive](https://drive.google.com/file/d/1icVjzeTdzWKhs6r5OM-sMjCVaIisUW0u/view?usp=sharing)
+- **Báo cáo Tổng hợp Cuối kỳ**: [docs/reports/Final_Report.md](./docs/reports/Final_Report.md)
+- **Báo cáo theo tuần**: [Tuần 1](./docs/reports/Week1_Report.md) · [Tuần 2](./docs/reports/Week2_Report.md) · [Tuần 3](./docs/reports/Week3_Report.md) · [Tuần 4](./docs/reports/Week4_Report.md)
+- **Sơ đồ Kiến trúc**: [docs/architecture/architecture.md](./docs/architecture/architecture.md)
+- **Nhật ký công việc (37.0 giờ / 4 tuần)**: [WORKLOG.md](./WORKLOG.md)
+
+## 6. Triển khai lại nhanh bằng CloudFormation (IaC)
+Toàn bộ 14 tài nguyên Serverless có thể dựng lại trong ~45 giây và xóa sạch sau khi bảo vệ:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\deploy-iac.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\cleanup-iac.ps1
+```

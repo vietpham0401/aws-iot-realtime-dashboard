@@ -43,4 +43,12 @@
 | | **Tổng giờ Tuần 3** | **9.0** | **Đạt (≥ 8h)** |
 
 ## Tuần 4 — Kiểm thử tổng thể, Tối ưu chi phí, Dọn tài nguyên, Báo cáo & Video Demo
-*(Cập nhật trong Tuần 4)*
+
+| Ngày | Nội dung công việc | Số giờ | Kết quả / Minh chứng |
+| :---: | :--- | :---: | :--- |
+| `30/12/2026` | Đọc nhận xét Tuần 3 của GVHD, lập kế hoạch Tuần 4 theo trình tự E2E → Demo & Chi phí → Cleanup → Báo cáo Tổng kết; chuẩn bị kịch bản Video Demo 5 cảnh | 1.5 | Kế hoạch Tuần 4 & kịch bản Demo |
+| `01/01/2027` | Hạng mục 1: Sửa 2 lỗi nhỏ Tuần 3 (`14` tài nguyên & hash `05ed1a0`); xây dựng & chạy `scripts/e2e-test.mjs` đạt `10/10 TEST CASES PASSED` (đo RTT 10 lần `Min 696 / Avg 756.5 / P95 920 ms`), kiểm thử 2 tab Fan-out đồng bộ mẫu `#131` | 2.5 | `scripts/e2e-test.mjs`, `w4_01`, `w4_02`, commits `0c54f4f`, `4ae3e1a` |
+| `01/01/2027` | Hạng mục 2: Chụp minh chứng chi phí (`Used $1 of $50`, 5h lab, Dec 2026: CloudWatch `$1.02`, IoT/S3/API GW `$0.00`), phân tích chi phí 24/7; quay & upload Video Demo (≤ 10 phút) lên Google Drive | 2.5 | `w4_03`, `w4_04`, commit `717e105`, link Video Demo |
+| `01/01/2027` | Hạng mục 3: Viết & xử lý lỗi mã hóa PowerShell 5.1 cho `scripts/cleanup-all.ps1`; chạy dọn sạch 7/7 nhóm tài nguyên AWS, xác minh Resource Group còn `0 resources` | 1.0 | `scripts/cleanup-all.ps1`, `w4_05`, `w4_06`, commit `ee0ef4e` |
+| `01/01/2027` | Hạng mục 4: Che session token hết hạn trên `w4_03`, hoàn thiện `Week4_Report.md`, `Final_Report.md`, cập nhật `WORKLOG.md`, `README.md` và nộp bài cuối khóa | 2.0 | `docs/reports/Week4_Report.md`, `Final_Report.md`, `WORKLOG.md` |
+| | **Tổng giờ Tuần 4** | **9.5** | **Đạt (≥ 8h) · Tổng 4 tuần: 37.0 giờ** |
