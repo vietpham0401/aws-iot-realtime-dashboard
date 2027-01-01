@@ -61,7 +61,7 @@
 ### 4.1. Thiết kế Template `infra/template.yaml` (Chuẩn AWS Learner Lab)
 - **Tuân thủ IAM**: Không khai báo bất kỳ `AWS::IAM::Role` nào; nhận **`LabRoleArn`** qua `Parameter` và cấp quyền gọi Lambda bằng 2 tài nguyên `AWS::Lambda::Permission` (Resource-based Policy).
 - **Cô lập môi trường test**: Dùng tham số `StackSuffix=iac` để dựng song song stack **`iot-dashboard-iac`** mà không ảnh hưởng tới hạ tầng Tuần 2 đang hoạt động.
-- **13 tài nguyên được quản lý trọn gói bởi IaC**: `AWS::S3::Bucket` + `BucketPolicy`, 2 `AWS::Logs::LogGroup` (retention 7 ngày), 2 `AWS::Lambda::Function` (`Node.js 20.x`, inline `ZipFile` CommonJS), `AWS::ApiGatewayV2::Api` + `Integration` + 2 `Route` (`POST/OPTIONS /auth/token`) + `Stage` (`$default`), `AWS::IoT::Authorizer` (`SigningDisabled: true`, `ACTIVE`) + 2 `AWS::Lambda::Permission`.
+- **14 tài nguyên được quản lý trọn gói bởi IaC**: `AWS::S3::Bucket` (1) + `BucketPolicy` (2), 2 `AWS::Logs::LogGroup` retention 7 ngày (3–4), 2 `AWS::Lambda::Function` `Node.js 20.x` inline `ZipFile` CommonJS (5–6), `AWS::ApiGatewayV2::Api` (7) + `Integration` (8) + 2 `Route` `POST/OPTIONS /auth/token` (9–10) + `Stage` `$default` (11), `AWS::IoT::Authorizer` `SigningDisabled: true`, `ACTIVE` (12) + 2 `AWS::Lambda::Permission` (13–14).
 
 ### 4.2. Kiểm chứng vòng đời đầy đủ (Create → Test → Delete)
 
@@ -80,7 +80,7 @@
 | 1 | `24fefbb` | `22/12/2026 08:23` | `Week 3 (1/4): add security negative tests (SEC-01 to SEC-04), RTT benchmark, and evidence` (`scripts/security-test.mjs`, `scripts/latency-bench.mjs`, `w3_01`) |
 | 2 | `1efaa22` | `22/12/2026 08:35` | `Week 3 (2/4): add CloudWatch dashboard, log retention 7d, metric filters, alarms, and logs evidence` (`infra/cloudwatch-dashboard.json`, `w3_02`–`w3_04`) |
 | 3 | `88de11c` | `22/12/2026 08:48` | `Week 3 (3/4): add CloudFormation IaC template, deploy/cleanup scripts, and create-test-delete evidence` (`infra/template.yaml`, `scripts/deploy-iac.ps1`, `scripts/cleanup-iac.ps1`, `w3_05`–`w3_07`) |
-| 4 | *(commit kế tiếp)* | `22/12/2026` | `Week 3 (4/4): finalize Week3_Report with commit hashes and update WORKLOG` *(cập nhật hash cụ thể trên form nộp bài sau khi push)* |
+| 4 | `05ed1a0` | `22/12/2026 08:51` | `Week 3 (4/4): finalize Week3_Report with commit hashes and update WORKLOG` (`docs/reports/Week3_Report.md`, `WORKLOG.md`, chuẩn hóa tên `w3_01`) |
 
 ---
 
